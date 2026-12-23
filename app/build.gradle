@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'com.andobas.camiones'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'com.andobas.camiones'
+  minSdk 23
+  targetSdk 35
+  versionCode 225
+  versionName '2.25-beta'
+ }
+}

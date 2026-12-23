@@ -1,0 +1,31 @@
+package com.andobas.camiones;
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.*;
+import android.content.Intent;
+import android.net.Uri;
+import android.view.View;
+public class MainActivity extends Activity {
+ private WebView web;
+ private ValueCallback<Uri[]> chooser;
+ @Override public void onCreate(Bundle state) {
+  super.onCreate(state);
+  getWindow().getDecorView().setSystemUiVisibility(5894);
+  web = new WebView(this);
+  setContentView(web);
+  WebSettings s = web.getSettings();
+  s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
+  s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
+  web.setWebViewClient(new WebViewClient());
+  web.setWebChromeClient(new WebChromeClient(){
+   @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p){
+    if(chooser!=null) chooser.onReceiveValue(null); chooser=cb;
+    try { startActivityForResult(p.createIntent(), 12); return true; } catch(Exception e){chooser=null; return false;}
+   }
+  });
+  web.loadUrl("file:///android_asset/index.html");
+ }
+ @Override protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d); if(r==12 && chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,d));chooser=null;}}
+ @Override protected void onPause(){super.onPause();web.onPause();}
+ @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
+}
