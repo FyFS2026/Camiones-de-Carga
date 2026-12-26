@@ -6,7 +6,7 @@ android {
   applicationId 'com.andobas.camiones'
   minSdk 23
   targetSdk 35
-  versionCode 239
-  versionName '2.39-beta'
+  versionCode 240
+  versionName '2.40-beta'
  }
 }
