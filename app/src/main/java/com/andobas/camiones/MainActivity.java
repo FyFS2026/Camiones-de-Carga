@@ -37,6 +37,13 @@ public class MainActivity extends Activity {
  }
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused); if(focused)applyImmersive();}
  @Override protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d); if(r==12 && chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,d));chooser=null;}}
- @Override protected void onPause(){super.onPause();web.onPause();}
+ @Override protected void onPause(){
+  if(web!=null){web.evaluateJavascript("if(typeof saveRun==='function')saveRun()", null);web.onPause();}
+  super.onPause();
+ }
+ @Override protected void onStop(){
+  if(web!=null)web.evaluateJavascript("if(typeof saveRun==='function')saveRun()", null);
+  super.onStop();
+ }
  @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();applyImmersive();}
 }
