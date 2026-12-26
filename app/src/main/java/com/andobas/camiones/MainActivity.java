@@ -10,7 +10,7 @@ public class MainActivity extends Activity {
  private ValueCallback<Uri[]> chooser;
  @Override public void onCreate(Bundle state) {
   super.onCreate(state);
-  applyImmersive();
+  getWindow().getDecorView().setSystemUiVisibility(5894);
   web = new WebView(this);
   setContentView(web);
   WebSettings s = web.getSettings();
@@ -25,25 +25,7 @@ public class MainActivity extends Activity {
   });
   web.loadUrl("file:///android_asset/index.html");
  }
- private void applyImmersive(){
-  getWindow().getDecorView().setSystemUiVisibility(5894);
-  if(android.os.Build.VERSION.SDK_INT >= 30){
-   android.view.WindowInsetsController controller = getWindow().getInsetsController();
-   if(controller != null){
-    controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-    controller.hide(android.view.WindowInsets.Type.systemBars());
-   }
-  }
- }
- @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused); if(focused)applyImmersive();}
  @Override protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d); if(r==12 && chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,d));chooser=null;}}
- @Override protected void onPause(){
-  if(web!=null){web.evaluateJavascript("if(typeof saveRun==='function')saveRun()", null);web.onPause();}
-  super.onPause();
- }
- @Override protected void onStop(){
-  if(web!=null)web.evaluateJavascript("if(typeof saveRun==='function')saveRun()", null);
-  super.onStop();
- }
- @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();applyImmersive();}
+ @Override protected void onPause(){super.onPause();web.onPause();}
+ @Override protected void onResume(){super.onResume();if(web!=null)web.onResume();}
 }
