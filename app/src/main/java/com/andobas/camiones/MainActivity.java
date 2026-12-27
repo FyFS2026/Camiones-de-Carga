@@ -15,12 +15,27 @@ public class MainActivity extends Activity {
   super.onCreate(state);
   applyImmersive();
   web = new WebView(this);
+  web.setBackgroundColor(android.graphics.Color.rgb(19,38,58));
+  web.setOnApplyWindowInsetsListener((view,insets)->{
+   if(android.os.Build.VERSION.SDK_INT>=28 && insets.getDisplayCutout()!=null){
+    final float top=insets.getDisplayCutout().getSafeInsetTop()/getResources().getDisplayMetrics().density;
+    web.post(()->web.evaluateJavascript("window.cargoSafeTop242="+top,null));
+   }
+   return insets;
+  });
   setContentView(web);
   WebSettings s = web.getSettings();
   s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
   s.setAllowFileAccess(true); s.setAllowFileAccessFromFileURLs(false); s.setAllowUniversalAccessFromFileURLs(false);
   // Keep the haptic bridge available only to the bundled game.
   web.setWebViewClient(new WebViewClient(){
+   @Override public void onPageFinished(WebView v, String url){
+    if(android.os.Build.VERSION.SDK_INT>=28 && v.getRootWindowInsets()!=null && v.getRootWindowInsets().getDisplayCutout()!=null){
+     final float top=v.getRootWindowInsets().getDisplayCutout().getSafeInsetTop()/getResources().getDisplayMetrics().density;
+     v.evaluateJavascript("window.cargoSafeTop242="+top,null);
+    }
+    v.requestApplyInsets();
+   }
    @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
     return r.isForMainFrame() && !r.getUrl().toString().startsWith("file:///android_asset/");
    }
@@ -43,6 +58,8 @@ public class MainActivity extends Activity {
    if ("win".equals(kind)) pattern = new long[]{0,35,60,55,60,85};
    else if ("done".equals(kind)) pattern = new long[]{0,40};
    else if ("ice".equals(kind)) pattern = new long[]{0,25};
+   else if ("unload".equals(kind)) pattern = new long[]{0,25};
+   else if ("purchase".equals(kind)) pattern = new long[]{0,30,50,30};
    else if ("tap".equals(kind)) pattern = new long[]{0,15};
    else return;
    runOnUiThread(()->{
@@ -57,8 +74,16 @@ public class MainActivity extends Activity {
   }
  }
  private void applyImmersive(){
+  if(android.os.Build.VERSION.SDK_INT>=28){
+   android.view.WindowManager.LayoutParams p=getWindow().getAttributes();
+   p.layoutInDisplayCutoutMode=android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+   getWindow().setAttributes(p);
+  }
+  getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+  getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
   getWindow().getDecorView().setSystemUiVisibility(5894);
   if(android.os.Build.VERSION.SDK_INT >= 30){
+   getWindow().setDecorFitsSystemWindows(false);
    android.view.WindowInsetsController controller = getWindow().getInsetsController();
    if(controller != null){
     controller.setSystemBarsBehavior(android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
