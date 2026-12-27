@@ -55,19 +55,23 @@ public class MainActivity extends Activity {
  private final class Haptics {
   @JavascriptInterface public void pulse(String kind) {
    final long[] pattern;
-   if ("win".equals(kind)) pattern = new long[]{0,35,60,55,60,85};
+   if ("win".equals(kind)) pattern = new long[]{0,95,65,125,75,180};
    else if ("done".equals(kind)) pattern = new long[]{0,40};
-   else if ("ice".equals(kind)) pattern = new long[]{0,25};
-   else if ("unload".equals(kind)) pattern = new long[]{0,25};
-   else if ("purchase".equals(kind)) pattern = new long[]{0,30,50,30};
-   else if ("tap".equals(kind)) pattern = new long[]{0,15};
+   else if ("ice".equals(kind)) pattern = new long[]{0,65};
+   else if ("unload".equals(kind)) pattern = new long[]{0,55};
+   else if ("purchase".equals(kind)) pattern = new long[]{0,45,50,45};
+   else if ("tap".equals(kind)) pattern = new long[]{0,65};
    else return;
    runOnUiThread(()->{
     if (web==null || !hasWindowFocus()) return;
     try {
      Vibrator v=(Vibrator)getSystemService(Context.VIBRATOR_SERVICE);
      if(v==null||!v.hasVibrator())return;
-     if(android.os.Build.VERSION.SDK_INT>=26) v.vibrate(VibrationEffect.createWaveform(pattern,-1));
+     if(android.os.Build.VERSION.SDK_INT>=26) {
+      int[] amplitude=new int[pattern.length];
+      for(int i=1;i<pattern.length;i+=2) amplitude[i]="done".equals(kind)?VibrationEffect.DEFAULT_AMPLITUDE:("win".equals(kind)?255:220);
+      v.vibrate(v.hasAmplitudeControl()?VibrationEffect.createWaveform(pattern,amplitude,-1):VibrationEffect.createWaveform(pattern,-1));
+     }
      else v.vibrate(pattern,-1);
     } catch(Exception ignored){}
    });
